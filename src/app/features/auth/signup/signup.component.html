@@ -1,0 +1,112 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-card__brand">
+      <h1 class="auth-card__title">Issue Tracker</h1>
+      <p class="auth-card__subtitle">Create your account</p>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Name -->
+      <div class="form-group">
+        <label for="name" class="form-label">Name</label>
+        <input
+          id="name" type="text" formControlName="name"
+          class="form-control"
+          [class.form-control--error]="f['name'].invalid && (f['name'].dirty || f['name'].touched)"
+          placeholder="Jane Doe"
+          autocomplete="name"
+        />
+        <div class="form-error" *ngIf="f['name'].invalid && (f['name'].dirty || f['name'].touched)">
+          <span *ngIf="f['name'].errors?.['required']">Name is required.</span>
+          <span *ngIf="f['name'].errors?.['pattern']">Name must not be blank.</span>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email address</label>
+        <input
+          id="email" type="email" formControlName="email"
+          class="form-control"
+          [class.form-control--error]="f['email'].invalid && (f['email'].dirty || f['email'].touched)"
+          placeholder="you@example.com"
+          autocomplete="email"
+        />
+        <div class="form-error" *ngIf="f['email'].invalid && (f['email'].dirty || f['email'].touched)">
+          <span *ngIf="f['email'].errors?.['required']">Email is required.</span>
+          <span *ngIf="f['email'].errors?.['email']">Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input
+          id="password" type="password" formControlName="password"
+          class="form-control"
+          [class.form-control--error]="f['password'].invalid && (f['password'].dirty || f['password'].touched)"
+          placeholder="••••••••"
+          autocomplete="new-password"
+        />
+        <div class="form-error" *ngIf="f['password'].invalid && (f['password'].dirty || f['password'].touched)">
+          <span *ngIf="f['password'].errors?.['required']">Password is required.</span>
+          <span *ngIf="f['password'].errors?.['minlength']">Password must be at least 6 characters.</span>
+        </div>
+      </div>
+
+      <!-- Profile image URL (optional) -->
+      <div class="form-group">
+        <label for="profile" class="form-label">Profile image URL <span class="form-label--optional">(optional)</span></label>
+        <input
+          id="profile" type="url" formControlName="profile"
+          class="form-control"
+          [class.form-control--error]="f['profile'].invalid && (f['profile'].dirty || f['profile'].touched)"
+          placeholder="https://example.com/avatar.jpg"
+        />
+        <div class="form-error" *ngIf="f['profile'].invalid && (f['profile'].dirty || f['profile'].touched)">
+          <span *ngIf="f['profile'].errors?.['invalidUrl']">Enter a valid URL (http or https).</span>
+        </div>
+        <small class="form-hint">Note: backend stores image URL as text. File uploads are not supported.</small>
+      </div>
+
+      <!-- Role -->
+      <div class="form-group">
+        <label for="role" class="form-label">Role</label>
+        <select
+          id="role" formControlName="role"
+          class="form-control"
+          [class.form-control--error]="f['role'].invalid && (f['role'].dirty || f['role'].touched)"
+        >
+          <option value="">Select role</option>
+          <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+        </select>
+        <div class="form-error" *ngIf="f['role'].invalid && (f['role'].dirty || f['role'].touched)">
+          <span *ngIf="f['role'].errors?.['required']">Role is required.</span>
+        </div>
+      </div>
+
+      <!-- Backend error -->
+      <div class="alert alert--error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <!-- Buttons -->
+      <div class="form-actions">
+        <button
+          type="submit"
+          class="btn btn--primary btn--full"
+          [disabled]="form.invalid || loading"
+        >
+          <span *ngIf="loading" class="btn__spinner"></span>
+          <span>{{ loading ? 'Creating account…' : 'Create account' }}</span>
+        </button>
+        <button type="button" class="btn btn--ghost btn--full" (click)="onReset()">Reset</button>
+      </div>
+
+    </form>
+
+    <p class="auth-card__footer">
+      Already have an account?
+      <a routerLink="/login" class="auth-link">Sign in</a>
+    </p>
+  </div>
+</div>

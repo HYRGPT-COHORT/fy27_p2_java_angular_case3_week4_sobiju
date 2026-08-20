@@ -1,0 +1,175 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2 class="page-title">Create Issue</h2>
+    <a routerLink="/owner/dashboard" class="btn btn--ghost">← Back</a>
+  </div>
+
+  <div class="card form-card">
+    <app-loading-spinner *ngIf="loadingData"></app-loading-spinner>
+
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate *ngIf="!loadingData">
+
+      <!-- Summary -->
+      <div class="form-group">
+        <label for="summary" class="form-label">Summary *</label>
+        <input
+          id="summary" type="text" formControlName="summary"
+          class="form-control"
+          [class.form-control--error]="f['summary'].invalid && (f['summary'].dirty || f['summary'].touched)"
+          maxlength="150"
+          placeholder="Brief description of the issue"
+        />
+        <div class="form-error" *ngIf="f['summary'].invalid && (f['summary'].dirty || f['summary'].touched)">
+          <span *ngIf="f['summary'].errors?.['required']">Summary is required.</span>
+          <span *ngIf="f['summary'].errors?.['maxlength']">Maximum 150 characters.</span>
+          <span *ngIf="f['summary'].errors?.['pattern']">Invalid characters in summary.</span>
+        </div>
+      </div>
+
+      <!-- Type -->
+      <div class="form-group">
+        <label for="type" class="form-label">Type *</label>
+        <select
+          id="type" formControlName="type"
+          class="form-control"
+          [class.form-control--error]="f['type'].invalid && (f['type'].dirty || f['type'].touched)"
+        >
+          <option value="">Select type</option>
+          <option *ngFor="let t of typeOptions" [value]="t.value">{{ t.label }}</option>
+        </select>
+        <div class="form-error" *ngIf="f['type'].invalid && (f['type'].dirty || f['type'].touched)">
+          <span *ngIf="f['type'].errors?.['required']">Type is required.</span>
+        </div>
+      </div>
+
+      <!-- Project -->
+      <div class="form-group">
+        <label for="projectId" class="form-label">Project *</label>
+        <select
+          id="projectId" formControlName="projectId"
+          class="form-control"
+          [class.form-control--error]="f['projectId'].invalid && (f['projectId'].dirty || f['projectId'].touched)"
+        >
+          <option value="">Select project</option>
+          <option *ngFor="let p of projects" [value]="p.id">{{ p.projectName }}</option>
+        </select>
+        <div class="form-error" *ngIf="f['projectId'].invalid && (f['projectId'].dirty || f['projectId'].touched)">
+          <span *ngIf="f['projectId'].errors?.['required']">Project is required.</span>
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="form-group">
+        <label for="description" class="form-label">Description</label>
+        <textarea
+          id="description" formControlName="description"
+          class="form-control"
+          [class.form-control--error]="f['description'].invalid && (f['description'].dirty || f['description'].touched)"
+          rows="3"
+          maxlength="255"
+          placeholder="Detailed description (max 255 characters)"
+        ></textarea>
+        <div class="form-error" *ngIf="f['description'].invalid && (f['description'].dirty || f['description'].touched)">
+          <span *ngIf="f['description'].errors?.['maxlength']">Maximum 255 characters.</span>
+        </div>
+      </div>
+
+      <!-- Priority -->
+      <div class="form-group">
+        <label for="priority" class="form-label">Priority *</label>
+        <select
+          id="priority" formControlName="priority"
+          class="form-control"
+          [class.form-control--error]="f['priority'].invalid && (f['priority'].dirty || f['priority'].touched)"
+        >
+          <option value="">Select priority</option>
+          <option *ngFor="let p of priorityOptions" [value]="p.value">{{ p.label }}</option>
+        </select>
+        <div class="form-error" *ngIf="f['priority'].invalid && (f['priority'].dirty || f['priority'].touched)">
+          <span *ngIf="f['priority'].errors?.['required']">Priority is required.</span>
+        </div>
+      </div>
+
+      <!-- Assignee -->
+      <div class="form-group">
+        <label for="assignee" class="form-label">Assignee *</label>
+        <select
+          id="assignee" formControlName="assignee"
+          class="form-control"
+          [class.form-control--error]="f['assignee'].invalid && (f['assignee'].dirty || f['assignee'].touched)"
+        >
+          <option value="">Select assignee</option>
+          <option *ngFor="let u of assignees" [value]="u.userId">{{ u.name }} ({{ u.role }})</option>
+        </select>
+        <div class="form-error" *ngIf="f['assignee'].invalid && (f['assignee'].dirty || f['assignee'].touched)">
+          <span *ngIf="f['assignee'].errors?.['required']">Assignee is required.</span>
+        </div>
+      </div>
+
+      <!-- Tags -->
+      <div class="form-group">
+        <label for="tags" class="form-label">Tags</label>
+        <input
+          id="tags" type="text" formControlName="tags"
+          class="form-control"
+          [class.form-control--error]="f['tags'].invalid && (f['tags'].dirty || f['tags'].touched)"
+          maxlength="100"
+          placeholder="e.g. frontend, urgent"
+        />
+        <div class="form-error" *ngIf="f['tags'].invalid && (f['tags'].dirty || f['tags'].touched)">
+          <span *ngIf="f['tags'].errors?.['maxlength']">Maximum 100 characters.</span>
+        </div>
+      </div>
+
+      <!-- Story Point -->
+      <div class="form-group">
+        <label for="storyPoint" class="form-label">Story Point</label>
+        <input
+          id="storyPoint" type="number" formControlName="storyPoint"
+          class="form-control"
+          [class.form-control--error]="f['storyPoint'].invalid && (f['storyPoint'].dirty || f['storyPoint'].touched)"
+          placeholder="Prime numbers: 1, 2, 3, 5, 8, 13…"
+        />
+        <div class="form-error" *ngIf="f['storyPoint'].invalid && (f['storyPoint'].dirty || f['storyPoint'].touched)">
+          <span *ngIf="f['storyPoint'].errors?.['invalidStoryPoint']">Must be a non-negative integer.</span>
+          <span *ngIf="f['storyPoint'].errors?.['notPrime']">Story point must be a prime number ({{ primeNumbers.join(', ') }}).</span>
+        </div>
+      </div>
+
+      <!-- Sprint -->
+      <div class="form-group">
+        <label for="sprint" class="form-label">Sprint</label>
+        <input
+          id="sprint" type="number" formControlName="sprint"
+          class="form-control"
+          [class.form-control--error]="f['sprint'].invalid && (f['sprint'].dirty || f['sprint'].touched)"
+          placeholder="Positive integer sprint number"
+        />
+        <div class="form-error" *ngIf="f['sprint'].invalid && (f['sprint'].dirty || f['sprint'].touched)">
+          <span *ngIf="f['sprint'].errors?.['invalidSprint']">Sprint must be a positive integer.</span>
+        </div>
+      </div>
+
+      <!-- Status (hidden default, shown for edit-awareness) -->
+      <div class="form-group">
+        <label for="status" class="form-label">Status *</label>
+        <select id="status" formControlName="status" class="form-control">
+          <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
+        </select>
+      </div>
+
+      <!-- Backend error -->
+      <div class="alert alert--error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <!-- Buttons -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" [disabled]="form.invalid || loading">
+          <span *ngIf="loading" class="btn__spinner"></span>
+          {{ loading ? 'Creating…' : 'Create Issue' }}
+        </button>
+        <button type="button" class="btn btn--ghost" (click)="onReset()">Reset</button>
+      </div>
+
+    </form>
+  </div>
+</div>

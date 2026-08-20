@@ -1,0 +1,17 @@
+<div class="issue-card" (click)="navigateToDetail()" role="button" [attr.aria-label]="'View issue: ' + issue.summary" tabindex="0" (keydown.enter)="navigateToDetail()" style="cursor:pointer">
+  <div class="issue-card__header">
+    <span class="badge badge--type">{{ issue.type }}</span>
+    <span class="badge" [ngClass]="'badge--priority-' + issue.priority">
+      {{ getPriorityLabel(issue.priority) }}
+    </span>
+  </div>
+  <h4 class="issue-card__summary">{{ issue.summary }}</h4>
+  <p class="issue-card__desc" *ngIf="issue.description">{{ issue.description }}</p>
+  <div class="issue-card__meta">
+    <span class="issue-card__date">{{ issue.createdOn | date:'dd MMM yyyy' }}</span>
+  </div>
+  <div class="issue-card__assignee" *ngIf="issue.assignee">
+    <img [src]="getAssigneeAvatar()" [alt]="getAssigneeName()" class="avatar avatar--sm">
+    <span>{{ getAssigneeName() }}</span>
+  </div>
+</div>

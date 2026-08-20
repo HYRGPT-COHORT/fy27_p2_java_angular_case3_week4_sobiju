@@ -1,0 +1,124 @@
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__profile">
+      <img [src]="avatarUrl" [alt]="sessionUser?.name" class="avatar avatar--lg">
+      <h3 class="sidebar__name">{{ sessionUser?.name }}</h3>
+      <p class="sidebar__email">{{ sessionUser?.email }}</p>
+      <div class="sidebar__stats">
+        <div class="stat">
+          <span class="stat__value">{{ projects.length }}</span>
+          <span class="stat__label">Projects</span>
+        </div>
+        <div class="stat">
+          <span class="stat__value">{{ ownedIssueCount }}</span>
+          <span class="stat__label">Issues</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar__nav">
+      <a routerLink="/owner/dashboard" routerLinkActive="sidebar__nav-link--active" class="sidebar__nav-link">
+        📊 Dashboard
+      </a>
+      <a routerLink="/owner/create-issue" class="sidebar__nav-link">
+        ➕ Create Issue
+      </a>
+      <a routerLink="/owner/create-project" class="sidebar__nav-link">
+        📁 Create Project
+      </a>
+    </nav>
+
+    <button class="sidebar__logout" (click)="logout()">Sign out</button>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar__search">
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="onSearch()"
+          placeholder="Search issues by summary or description…"
+          class="search-input"
+          aria-label="Search issues"
+        />
+        <div class="form-error" *ngIf="searchError">{{ searchError }}</div>
+      </div>
+      <h2 class="topbar__title">Issue Tracker</h2>
+    </header>
+
+    <!-- Loading -->
+    <app-loading-spinner *ngIf="loadingProjects"></app-loading-spinner>
+
+    <!-- No projects -->
+    <app-empty-state
+      *ngIf="!loadingProjects && !projectsError && projects.length === 0"
+      title="No Projects Available"
+      message="You haven't created any projects yet. Start by creating one."
+    >
+      <a routerLink="/owner/create-project" class="btn btn--primary" style="margin-top:1rem; display:inline-block">
+        Create Project
+      </a>
+    </app-empty-state>
+
+    <!-- Error -->
+    <div class="alert alert--error" *ngIf="projectsError">{{ projectsError }}</div>
+
+    <!-- Project selector and board -->
+    <ng-container *ngIf="!loadingProjects && projects.length > 0">
+
+      <!-- Project dropdown -->
+      <section class="project-selector card">
+        <div class="project-selector__header">
+          <label for="project-select" class="form-label">Project</label>
+          <select
+            id="project-select"
+            class="form-control project-selector__select"
+            (change)="selectProject(selectedProject!)"
+            [(ngModel)]="selectedProject"
+            [compareWith]="compareById"
+          >
+            <option *ngFor="let p of projects" [ngValue]="p">{{ p.projectName }}</option>
+          </select>
+        </div>
+        <div class="project-meta" *ngIf="selectedProject">
+          <div class="project-meta__item"><strong>Owner:</strong> {{ getOwnerName() }}</div>
+          <div class="project-meta__item"><strong>Start:</strong> {{ selectedProject.startDate | date:'dd-MM-yyyy' }}</div>
+          <div class="project-meta__item"><strong>End:</strong> {{ selectedProject.endDate | date:'dd-MM-yyyy' }}</div>
+        </div>
+      </section>
+
+      <!-- Filters -->
+      <section class="filters">
+        <select class="form-control filters__select" [(ngModel)]="filterAssignee" (change)="onFilterChange()">
+          <option value="">All Assignees</option>
+          <option *ngFor="let u of assigneeOptions" [value]="u.userId">{{ u.name }}</option>
+        </select>
+        <select class="form-control filters__select" [(ngModel)]="filterPriority" (change)="onFilterChange()">
+          <option value="">All Priorities</option>
+          <option *ngFor="let p of priorityOptions" [value]="p">{{ p | titlecase }}</option>
+        </select>
+      </section>
+
+      <!-- Issue board -->
+      <app-loading-spinner *ngIf="loadingIssues"></app-loading-spinner>
+      <div class="alert alert--error" *ngIf="issuesError">{{ issuesError }}</div>
+
+      <section class="kanban-board" *ngIf="!loadingIssues && !issuesError">
+        <app-kanban-column
+          *ngFor="let col of kanbanColumns"
+          [status]="col"
+          [issues]="getIssuesByStatus(col)"
+          [usersMap]="usersMap"
+        ></app-kanban-column>
+      </section>
+
+    </ng-container>
+
+  </main>
+</div>

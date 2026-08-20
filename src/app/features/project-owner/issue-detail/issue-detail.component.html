@@ -1,0 +1,181 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2 class="page-title">Issue Detail</h2>
+    <a routerLink="/owner/dashboard" class="btn btn--ghost">← Back</a>
+  </div>
+
+  <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+  <div class="alert alert--error" *ngIf="loadError">{{ loadError }}</div>
+
+  <ng-container *ngIf="!loading && issueDetails">
+
+    <!-- View Mode -->
+    <div class="card detail-card" *ngIf="!editMode">
+      <div class="detail-card__actions">
+        <button class="btn btn--primary" (click)="toggleEdit()">Edit</button>
+        <button class="btn btn--danger" (click)="onDelete()" [disabled]="deleting">
+          {{ deleting ? 'Deleting…' : 'Delete' }}
+        </button>
+      </div>
+
+      <h3 class="detail-card__summary">{{ issueDetails.issue.summary }}</h3>
+
+      <div class="detail-grid">
+        <div class="detail-item">
+          <span class="detail-label">Project</span>
+          <span class="detail-value">{{ issueDetails.project?.projectName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Type</span>
+          <span class="detail-value badge badge--type">{{ issueDetails.issue.type }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Priority</span>
+          <span class="detail-value badge" [ngClass]="'badge--priority-' + issueDetails.issue.priority">
+            {{ issueDetails.issue.priority | titlecase }}
+          </span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Status</span>
+          <span class="detail-value badge badge--status">{{ getStatusLabel(issueDetails.issue.status) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Assignee</span>
+          <span class="detail-value">{{ issueDetails.assigneeUser?.name ?? 'Unassigned' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Reporter</span>
+          <span class="detail-value">{{ issueDetails.createdByUser?.name }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Sprint</span>
+          <span class="detail-value">{{ issueDetails.issue.sprint || '—' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Story Points</span>
+          <span class="detail-value">{{ issueDetails.issue.storyPoint ?? '—' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Tags</span>
+          <span class="detail-value">{{ issueDetails.issue.tags || '—' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Created</span>
+          <span class="detail-value">{{ issueDetails.issue.createdOn | date:'dd MMM yyyy' }}</span>
+        </div>
+        <div class="detail-item detail-item--full">
+          <span class="detail-label">Description</span>
+          <p class="detail-value">{{ issueDetails.issue.description || '—' }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit Mode -->
+    <div class="card form-card" *ngIf="editMode">
+      <form [formGroup]="form" (ngSubmit)="onSave()" novalidate>
+        <h3 class="form-section-title">Edit Issue</h3>
+
+        <div class="form-group">
+          <label class="form-label">Summary *</label>
+          <input type="text" formControlName="summary" class="form-control"
+            [class.form-control--error]="f['summary'].invalid && f['summary'].touched"
+            maxlength="100" />
+          <div class="form-error" *ngIf="f['summary'].invalid && f['summary'].touched">
+            <span *ngIf="f['summary'].errors?.['required']">Required.</span>
+            <span *ngIf="f['summary'].errors?.['minlength']">Min 5 characters.</span>
+            <span *ngIf="f['summary'].errors?.['maxlength']">Max 100 characters.</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Project *</label>
+            <select formControlName="projectId" class="form-control">
+              <option value="">Select project</option>
+              <option *ngFor="let p of projects" [value]="p.id">{{ p.projectName }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Type *</label>
+            <select formControlName="type" class="form-control">
+              <option value="">Select type</option>
+              <option *ngFor="let t of typeOptions" [value]="t.value">{{ t.label }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Priority *</label>
+            <select formControlName="priority" class="form-control">
+              <option value="">Select priority</option>
+              <option *ngFor="let p of priorityOptions" [value]="p.value">{{ p.label }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Status *</label>
+            <select formControlName="status" class="form-control">
+              <option *ngFor="let s of statusOptions" [value]="s.value">{{ s.label }}</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Description *</label>
+          <textarea formControlName="description" class="form-control"
+            [class.form-control--error]="f['description'].invalid && f['description'].touched"
+            rows="4" maxlength="255"></textarea>
+          <div class="form-error" *ngIf="f['description'].invalid && f['description'].touched">
+            <span *ngIf="f['description'].errors?.['required']">Required.</span>
+            <span *ngIf="f['description'].errors?.['minlength']">Min 10 characters.</span>
+            <span *ngIf="f['description'].errors?.['maxlength']">Max 255 characters.</span>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Assignee *</label>
+            <select formControlName="assignee" class="form-control">
+              <option value="">Select assignee</option>
+              <option *ngFor="let u of assignees" [value]="u.userId">{{ u.name }}</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Sprint</label>
+            <input type="number" formControlName="sprint" class="form-control" />
+            <div class="form-error" *ngIf="f['sprint'].invalid && f['sprint'].touched">
+              <span *ngIf="f['sprint'].errors?.['invalidSprint']">Must be a positive integer.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Story Point</label>
+            <input type="number" formControlName="storyPoint" class="form-control" />
+            <div class="form-error" *ngIf="f['storyPoint'].invalid && f['storyPoint'].touched">
+              <span *ngIf="f['storyPoint'].errors?.['notPrime']">Must be a prime ({{ primeNumbers.join(', ') }}).</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tags</label>
+            <input type="text" formControlName="tags" class="form-control" maxlength="100" />
+          </div>
+        </div>
+
+        <div class="alert alert--error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primary" [disabled]="form.invalid || saving">
+            <span *ngIf="saving" class="btn__spinner"></span>
+            {{ saving ? 'Saving…' : 'Save Changes' }}
+          </button>
+          <button type="button" class="btn btn--ghost" (click)="onReset()">Reset</button>
+          <button type="button" class="btn btn--ghost" (click)="toggleEdit()">Cancel</button>
+        </div>
+
+      </form>
+    </div>
+
+  </ng-container>
+</div>

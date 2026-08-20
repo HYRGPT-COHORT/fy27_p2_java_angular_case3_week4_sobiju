@@ -1,0 +1,8 @@
+.status-update-section {
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+}
+.status-update-title { font-size: 1rem; font-weight: 600; margin-bottom: 0.75rem; }
+.status-update-row { display: flex; gap: 1rem; align-items: center; }
+.status-select { max-width: 220px; }

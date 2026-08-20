@@ -1,0 +1,94 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-card__brand">
+      <h1 class="auth-card__title">Issue Tracker</h1>
+      <p class="auth-card__subtitle">Sign in to your account</p>
+    </div>
+
+    <form #loginForm="ngForm" (ngSubmit)="onSubmit(loginForm)" novalidate>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email" class="form-label">Email address</label>
+        <input
+          id="email"
+          type="email"
+          name="email"
+          [(ngModel)]="model.email"
+          #emailField="ngModel"
+          required
+          email
+          class="form-control"
+          [class.form-control--error]="emailField.invalid && (emailField.dirty || emailField.touched)"
+          placeholder="you@example.com"
+          autocomplete="email"
+        />
+        <div class="form-error" *ngIf="emailField.invalid && (emailField.dirty || emailField.touched)">
+          <span *ngIf="emailField.errors?.['required']">Email is required.</span>
+          <span *ngIf="emailField.errors?.['email']">Enter a valid email address.</span>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input
+          id="password"
+          type="password"
+          name="password"
+          [(ngModel)]="model.password"
+          #passwordField="ngModel"
+          required
+          minlength="6"
+          class="form-control"
+          [class.form-control--error]="passwordField.invalid && (passwordField.dirty || passwordField.touched)"
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+        <div class="form-error" *ngIf="passwordField.invalid && (passwordField.dirty || passwordField.touched)">
+          <span *ngIf="passwordField.errors?.['required']">Password is required.</span>
+          <span *ngIf="passwordField.errors?.['minlength']">Password must be at least 6 characters.</span>
+        </div>
+      </div>
+
+      <!-- Role -->
+      <div class="form-group">
+        <label for="role" class="form-label">Role</label>
+        <select
+          id="role"
+          name="role"
+          [(ngModel)]="selectedRole"
+          #roleField="ngModel"
+          required
+          class="form-control"
+          [class.form-control--error]="roleField.invalid && (roleField.dirty || roleField.touched)"
+        >
+          <option value="">Select role</option>
+          <option *ngFor="let r of roles" [value]="r.value">{{ r.label }}</option>
+        </select>
+        <div class="form-error" *ngIf="roleField.invalid && (roleField.dirty || roleField.touched)">
+          <span *ngIf="roleField.errors?.['required']">Role is required.</span>
+        </div>
+      </div>
+
+      <!-- Backend error -->
+      <div class="alert alert--error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <!-- Submit -->
+      <button
+        type="submit"
+        class="btn btn--primary btn--full"
+        [disabled]="loginForm.invalid || loading"
+      >
+        <span *ngIf="loading" class="btn__spinner"></span>
+        <span>{{ loading ? 'Signing in…' : 'Sign in' }}</span>
+      </button>
+
+    </form>
+
+    <p class="auth-card__footer">
+      Don't have an account?
+      <a routerLink="/signup" class="auth-link">Create account</a>
+    </p>
+  </div>
+</div>

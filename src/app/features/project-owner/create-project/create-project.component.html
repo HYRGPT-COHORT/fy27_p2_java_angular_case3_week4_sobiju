@@ -1,0 +1,86 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2 class="page-title">Create Project</h2>
+    <a routerLink="/owner/dashboard" class="btn btn--ghost">← Back</a>
+  </div>
+
+  <div class="card form-card">
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+
+      <!-- Project Name -->
+      <div class="form-group">
+        <label for="projectName" class="form-label">Project Name *</label>
+        <input
+          id="projectName" type="text" formControlName="projectName"
+          class="form-control"
+          [class.form-control--error]="f['projectName'].invalid && (f['projectName'].dirty || f['projectName'].touched)"
+          maxlength="150"
+          placeholder="My Awesome Project"
+        />
+        <div class="form-error" *ngIf="f['projectName'].invalid && (f['projectName'].dirty || f['projectName'].touched)">
+          <span *ngIf="f['projectName'].errors?.['required']">Project name is required.</span>
+          <span *ngIf="f['projectName'].errors?.['maxlength']">Maximum 150 characters.</span>
+          <span *ngIf="f['projectName'].errors?.['pattern']">Only letters, numbers, spaces, and -.,!?()& are allowed.</span>
+        </div>
+      </div>
+
+      <!-- Project Owner -->
+      <div class="form-group">
+        <label for="projectOwnerId" class="form-label">Project Owner *</label>
+        <input
+          id="projectOwnerName"
+          type="text"
+          class="form-control"
+          [value]="currentOwnerName"
+          readonly
+        />
+        <input type="hidden" formControlName="projectOwnerId" />
+        <div class="form-error" *ngIf="f['projectOwnerId'].invalid && (f['projectOwnerId'].dirty || f['projectOwnerId'].touched)">
+          <span *ngIf="f['projectOwnerId'].errors?.['required']">Project owner is required.</span>
+        </div>
+      </div>
+
+      <!-- Start Date -->
+      <div class="form-group">
+        <label for="startDate" class="form-label">Start Date *</label>
+        <input
+          id="startDate" type="date" formControlName="startDate"
+          class="form-control"
+          [class.form-control--error]="f['startDate'].invalid && (f['startDate'].dirty || f['startDate'].touched)"
+        />
+        <div class="form-error" *ngIf="f['startDate'].invalid && (f['startDate'].dirty || f['startDate'].touched)">
+          <span *ngIf="f['startDate'].errors?.['required']">Start date is required.</span>
+        </div>
+      </div>
+
+      <!-- End Date -->
+      <div class="form-group">
+        <label for="endDate" class="form-label">End Date *</label>
+        <input
+          id="endDate" type="date" formControlName="endDate"
+          class="form-control"
+          [class.form-control--error]="(f['endDate'].invalid || form.errors?.['endBeforeStart']) && (f['endDate'].dirty || f['endDate'].touched)"
+        />
+        <div class="form-error" *ngIf="f['endDate'].invalid && (f['endDate'].dirty || f['endDate'].touched)">
+          <span *ngIf="f['endDate'].errors?.['required']">End date is required.</span>
+        </div>
+        <div class="form-error" *ngIf="form.errors?.['endBeforeStart'] && (f['endDate'].dirty || f['endDate'].touched)">
+          End date cannot be earlier than start date.
+        </div>
+      </div>
+
+      <!-- Backend error -->
+      <div class="alert alert--error" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+      <!-- Buttons -->
+      <div class="form-actions">
+        <button type="submit" class="btn btn--primary" [disabled]="form.invalid || loading">
+          <span *ngIf="loading" class="btn__spinner"></span>
+          {{ loading ? 'Creating…' : 'Create Project' }}
+        </button>
+        <button type="button" class="btn btn--ghost" (click)="onReset()">Reset</button>
+      </div>
+
+    </form>
+  </div>
+</div>

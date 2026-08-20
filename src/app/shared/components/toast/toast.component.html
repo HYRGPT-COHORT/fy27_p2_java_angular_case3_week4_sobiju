@@ -1,0 +1,10 @@
+<div class="toast-container" role="alert" aria-live="polite" aria-atomic="true">
+  <div
+    *ngFor="let toast of toasts; trackBy: trackById"
+    class="toast"
+    [ngClass]="'toast--' + toast.type"
+  >
+    <span class="toast__message">{{ toast.message }}</span>
+    <button class="toast__close" (click)="dismiss(toast.id)" aria-label="Dismiss notification">&times;</button>
+  </div>
+</div>

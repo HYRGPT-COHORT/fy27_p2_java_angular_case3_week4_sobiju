@@ -1,0 +1,28 @@
+import { Component } from '@angular/core';
+
+@Component({
+  selector: 'app-loading-spinner',
+  template: `
+    <div class="spinner-overlay" role="status" aria-label="Loading">
+      <div class="spinner"></div>
+    </div>
+  `,
+  styles: [`
+    .spinner-overlay {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    .spinner {
+      width: 40px;
+      height: 40px;
+      border: 4px solid #e5e7eb;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  `]
+})
+export class LoadingSpinnerComponent {}

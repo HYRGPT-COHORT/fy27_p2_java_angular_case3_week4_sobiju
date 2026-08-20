@@ -1,0 +1,15 @@
+<div class="kanban-col">
+  <div class="kanban-col__header" [ngClass]="'kanban-col__header--' + getColorClass()">
+    <span class="kanban-col__title">{{ getLabel() }}</span>
+    <span class="kanban-col__count">{{ issues.length }}</span>
+  </div>
+  <div class="kanban-col__body">
+    <app-issue-card
+      *ngFor="let issue of issues"
+      [issue]="issue"
+      [usersMap]="usersMap"
+      [routePrefix]="routePrefix"
+    ></app-issue-card>
+    <div *ngIf="issues.length === 0" class="kanban-col__empty">No issues</div>
+  </div>
+</div>

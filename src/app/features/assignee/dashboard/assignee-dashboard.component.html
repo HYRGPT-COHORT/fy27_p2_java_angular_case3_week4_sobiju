@@ -1,0 +1,59 @@
+<div class="dashboard-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar__profile">
+      <img [src]="avatarUrl" [alt]="sessionUser?.name" class="avatar avatar--lg">
+      <h3 class="sidebar__name">{{ sessionUser?.name }}</h3>
+      <p class="sidebar__email">{{ sessionUser?.email }}</p>
+      <div class="sidebar__stats">
+        <div class="stat">
+          <span class="stat__value">{{ allIssues.length }}</span>
+          <span class="stat__label">Assigned</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="sidebar__logout" (click)="logout()">Sign out</button>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main-content">
+
+    <!-- Header -->
+    <header class="topbar">
+      <div class="topbar__search">
+        <input
+          type="text"
+          [(ngModel)]="searchQuery"
+          (input)="onSearch()"
+          placeholder="Search issues…"
+          class="search-input"
+          aria-label="Search issues"
+        />
+        <div class="form-error" *ngIf="searchError">{{ searchError }}</div>
+      </div>
+      <h2 class="topbar__title">Issue Tracker</h2>
+    </header>
+
+    <app-loading-spinner *ngIf="loading"></app-loading-spinner>
+    <div class="alert alert--error" *ngIf="error">{{ error }}</div>
+
+    <app-empty-state
+      *ngIf="!loading && !error && allIssues.length === 0"
+      title="No Assigned Issues"
+      message="You don't have any issues assigned to you yet."
+    ></app-empty-state>
+
+    <section class="kanban-board" *ngIf="!loading && !error && allIssues.length > 0">
+      <app-kanban-column
+        *ngFor="let col of kanbanColumns"
+        [status]="col"
+        [issues]="getIssuesByStatus(col)"
+        [usersMap]="usersMap"
+        routePrefix="/assignee/issues"
+      ></app-kanban-column>
+    </section>
+
+  </main>
+</div>

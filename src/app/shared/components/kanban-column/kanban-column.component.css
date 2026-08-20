@@ -1,0 +1,47 @@
+.kanban-col {
+  background: #f9fafb;
+  border-radius: 8px;
+  min-width: 240px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #e5e7eb;
+}
+
+.kanban-col__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  border-radius: 8px 8px 0 0;
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.kanban-col__header--open         { background: #dbeafe; color: #1e40af; }
+.kanban-col__header--in-progress  { background: #fef3c7; color: #78350f; }
+.kanban-col__header--resolved     { background: #d1fae5; color: #064e3b; }
+.kanban-col__header--closed       { background: #f3f4f6; color: #374151; }
+
+.kanban-col__count {
+  background: rgba(0,0,0,0.12);
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.kanban-col__body {
+  padding: 0.75rem;
+  flex: 1;
+  overflow-y: auto;
+  max-height: 600px;
+}
+
+.kanban-col__empty {
+  text-align: center;
+  color: #9ca3af;
+  font-size: 0.8rem;
+  padding: 2rem 0;
+}
